@@ -48,7 +48,7 @@
   }
 
   .wrapper {
-    margin-top: 72px;
+    margin-top: 36px;
     background-color: rgba(255, 255, 255, 0.12);
     border-radius: 31.25px;
     padding: 62.5px 47px;
@@ -177,7 +177,7 @@
     background-color: rgba(0, 0, 0, 0.45);
     backdrop-filter: blur(6px);
     border-radius: 31.25px;
-    margin-top: 42px;
+    margin-top: 36px;
     padding: 28px;
     width: 95vw;
     max-width: 750px;
@@ -206,6 +206,7 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
+    touch-action: pan-y;
   }
 
   .proofs-track {
@@ -248,33 +249,6 @@
     width: 100%;
     height: 100%;
     cursor: pointer;
-  }
-
-  .proofs-nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.55);
-    color: #fff;
-    font-size: 24px;
-    cursor: pointer;
-    z-index: 3;
-  }
-
-  .proofs-nav:hover {
-    background: rgba(0, 0, 0, 0.72);
-  }
-
-  .proofs-prev {
-    left: 28px;
-  }
-
-  .proofs-next {
-    right: 28px;
   }
 
   .proofs-dots {
@@ -387,7 +361,7 @@
     }
 
     .proofs-wrapper {
-      margin-top: 24px;
+      margin-top: 20px;
       padding: 16px;
       border-radius: 24px;
       width: 100%;
@@ -401,6 +375,8 @@
     .proofs-frame {
       padding: 10px;
       border-radius: 22px;
+      aspect-ratio: auto;
+      min-height: 340px;
     }
 
     .proofs-grid {
@@ -410,20 +386,6 @@
     .proof-card {
       border-radius: 16px;
       padding: 0;
-    }
-
-    .proofs-nav {
-      width: 38px;
-      height: 38px;
-      font-size: 20px;
-    }
-
-    .proofs-prev {
-      left: 18px;
-    }
-
-    .proofs-next {
-      right: 18px;
     }
 
     .proofs-dots {
@@ -451,11 +413,19 @@
     </div>
   </div>
 
+  <div class="wrapper">
+    <div class="button-container">
+	  <a class="button telegram" href="https://t.me/diiihrrr" target="_blank">
+        <i class="fab fa-telegram-plane"></i>
+        <span>Работа без вложений</span>
+      </a>
+	  
+    </div>
+  </div>
+
   <div class="proofs-wrapper">
     <div class="proofs-frame">
-      <button class="proofs-nav proofs-prev" id="proofsPrev" type="button" aria-label="Предыдущий набор">‹</button>
-      <button class="proofs-nav proofs-next" id="proofsNext" type="button" aria-label="Следующий набор">›</button>
-      <div class="proofs-carousel">
+      <div class="proofs-carousel" id="proofsCarousel">
         <div class="proofs-track" id="proofsTrack">
           <div class="proofs-slide">
             <div class="proofs-grid">
@@ -514,16 +484,6 @@
     </div>
   </div>
 
-  <div class="wrapper">
-    <div class="button-container">
-	  <a class="button telegram" href="https://t.me/diiihrrr" target="_blank">
-        <i class="fab fa-telegram-plane"></i>
-        <span>Работа без вложений</span>
-      </a>
-	  
-    </div>
-  </div>
-
   <div class="lightbox" id="lightbox" aria-hidden="true">
     <div class="lightbox-dialog">
       <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Закрыть">×</button>
@@ -536,11 +496,12 @@
     const lightboxImage = document.getElementById('lightboxImage');
     const lightboxClose = document.getElementById('lightboxClose');
     const proofLinks = document.querySelectorAll('.proof-link');
+    const proofsCarousel = document.getElementById('proofsCarousel');
     const proofsTrack = document.getElementById('proofsTrack');
-    const proofsPrev = document.getElementById('proofsPrev');
-    const proofsNext = document.getElementById('proofsNext');
     const proofsDots = Array.from(document.querySelectorAll('.proofs-dot'));
     let currentSlide = 0;
+    let swipeStartX = 0;
+    let swipeDeltaX = 0;
 
     function updateCarousel() {
       proofsTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
@@ -549,21 +510,31 @@
       });
     }
 
-    proofsPrev.addEventListener('click', () => {
-      currentSlide = (currentSlide - 1 + proofsDots.length) % proofsDots.length;
-      updateCarousel();
-    });
-
-    proofsNext.addEventListener('click', () => {
-      currentSlide = (currentSlide + 1) % proofsDots.length;
-      updateCarousel();
-    });
-
     proofsDots.forEach((dot, index) => {
       dot.addEventListener('click', () => {
         currentSlide = index;
         updateCarousel();
       });
+    });
+
+    proofsCarousel.addEventListener('touchstart', (event) => {
+      swipeStartX = event.touches[0].clientX;
+      swipeDeltaX = 0;
+    }, { passive: true });
+
+    proofsCarousel.addEventListener('touchmove', (event) => {
+      swipeDeltaX = event.touches[0].clientX - swipeStartX;
+    }, { passive: true });
+
+    proofsCarousel.addEventListener('touchend', () => {
+      if (Math.abs(swipeDeltaX) < 50) return;
+      if (swipeDeltaX < 0 && currentSlide < proofsDots.length - 1) {
+        currentSlide += 1;
+      }
+      if (swipeDeltaX > 0 && currentSlide > 0) {
+        currentSlide -= 1;
+      }
+      updateCarousel();
     });
 
     function openLightbox(imageSrc, imageAlt) {
